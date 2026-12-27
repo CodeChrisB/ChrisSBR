@@ -1,0 +1,14 @@
+# converted from other people's work: not in this repo
+source/
+*.wav
+# generated or local
+build/
+dist/
+README.txt
+!release/README.txt
+*.asi
+*.obj
+*.exp
+*.lib
+*.exe
+__pycache__/
