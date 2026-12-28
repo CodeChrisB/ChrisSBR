@@ -1,5 +1,5 @@
 --!strict
--- KRISS Vector 0.2.7 for GTA VI 1.0.2.1 (VISE). Credits: see README.txt.
+-- Chriss SBR 2 0.3.0 for GTA VI 1.0.2.1 (VISE). Credits: see README.txt.
 -- The game's MP5 ("Vom Feuer VF5") becomes the Vector: name, picture and look. It stays the game's own gun, so the store's
 -- MODIFY page, magazines, suppressors and saves work by themselves. Its stock model is
 -- hidden and props are pinned to it: body, stock, sight, barrel and the moving trigger, handle, bolt, mag. Moving a part = pinning it anew
@@ -77,13 +77,15 @@ local want_give, want_equip = false, false
 local wanted, next_own, fill_on_draw = false, 5, false -- for carry_own: asked for in the menu
 local swapping, tries, seen_guns, seen_kinds, none_since = false, 0, "", "", -1
 local ammo_tries, ammo_asked = 0, 0
+local had_room = true
+local missing_since = -1 -- the inventory says carried, the character does not have it
 
 local function register()
     if reg ~= nil or clock < next_try then
         return
     end
     next_try = clock + 1.5
-    if N("VISE::_TEXT_SET", "u64,buf->i32", GUN, buffer.fromstring("KRISS Vector\0")) == 1 then
+    if N("VISE::_TEXT_SET", "u64,buf->i32", GUN, buffer.fromstring("Chriss SBR 2\0")) == 1 then
         reg = { weapon_hash = GUN, item_hash = GUN }
         say(string.format("the MP5 0x%08X is the Vector now", GUN))
     end
@@ -290,7 +292,11 @@ local function carry_own(ped: string)
         return
     end
     next_own = clock + 2
-    if N("ENTITY::IS_ENTITY_DEAD", "h->b", ped) or N("PED::IS_PED_IN_ANY_VEHICLE", "h,b->b", ped, false) or tries >= 6 then
+    if N("ENTITY::IS_ENTITY_DEAD", "h->b", ped) then
+        tries = 0 -- a new life, new tries
+        return
+    end
+    if N("PED::IS_PED_IN_ANY_VEHICLE", "h,b->b", ped, false) or tries >= 6 then
         return
     end
     local inv = N("INVENTORY::_INVENTORY_GET_INVENTORY_ID_FROM_PED", "h->i32", ped)
@@ -311,7 +317,28 @@ local function carry_own(ped: string)
     if best then
         none_since = -1
     end
-    if carried and best and best ~= carried then -- first put the bare one away, the next round takes the other
+    -- Dying takes the gun off the character but leaves its "carried" mark set (seen live 2026-12-28), and equipping a marked
+    -- one does nothing. So: after 5 s without it take the mark off, the next round puts the gun on again.
+    if carried == nil or N("WEAPON::HAS_PED_GOT_WEAPON", "h,u32,i32,b->b", ped, reg.weapon_hash, 0, false) then
+        missing_since = -1
+    elseif missing_since < 0 then
+        missing_since = clock
+    end
+    -- Two long guns fit on the back. With both places taken the game says yes to everything and hands over nothing: wait.
+    local room = best == nil or missing_since < 0 and carried ~= nil or N("WEAPON::_GET_PED_HAS_SPACE_FOR_WEAPON_GUID", "h,buf->b", ped, best.id)
+    if room ~= had_room then
+        had_room = room
+        say(if room then "room for the gun" else "no room for the gun: put one of the two long guns away, then it comes back")
+    end
+    if not room then
+        wanted, swapping, tries = false, false, 0
+        return
+    end
+    if carried and missing_since >= 0 and (wanted or tune.always == 1) and (wanted or clock - missing_since > 5) then
+        tries += 1
+        say("marked as carried but gone, taken off the list: " .. tostring(N("INVENTORY::_INVENTORY_EQUIP_ITEM_WITH_GUID", "i32,buf,b,u32->i32", inv, carried.id, false, 0)))
+        swapping, wanted, next_own = true, false, clock + 0.5
+    elseif carried and best and best ~= carried then -- first put the bare one away, the next round takes the other
         tries += 1
         say("put away the bare one: " .. tostring(N("INVENTORY::_INVENTORY_EQUIP_ITEM_WITH_GUID", "i32,buf,b,u32->i32", inv, carried.id, false, 0)))
         swapping, next_own = true, clock + 0.5
@@ -327,7 +354,7 @@ local function carry_own(ped: string)
         say("none owned, handed over: " .. tostring(N("VISE::_GIVE_ITEM_TO_PED", "h,u32,i32,i32->i32", ped, reg.item_hash, 1, 2)))
     else
         swapping, wanted = false, wanted and best == nil
-        if carried then
+        if carried and missing_since < 0 then
             tries = 0
         end
     end
@@ -804,24 +831,24 @@ end
 -- ---------------------------------------------------------------- menu and loop
 
 local bridge = MenuBridge.new()
-local page = bridge:add_menu("kriss_vector", "KRISS Vector", "Get the gun, sounds, fine tuning")
-page:add_action("give", "Give me the KRISS Vector", "Adds it to your weapons with full ammo.", function()
+local page = bridge:add_menu("kriss_vector", "Chriss SBR 2", "Get the gun, sounds, fine tuning")
+page:add_action("give", "Give me the Chriss SBR 2", "Adds it to your weapons with full ammo.", function()
     want_give = true
 end)
-page:add_action("remove", "Remove the KRISS Vector", "Takes it out of your weapons. Save the game afterwards.", function()
+page:add_action("remove", "Remove the Chriss SBR 2", "Takes it out of your weapons. Save the game afterwards.", function()
     keep("always", 0)
     want_give, want_equip, remove_until = false, false, clock + 15
 end)
-page:add_toggle("always", "Always have the Vector", "You get it back whenever it is missing, also after loading.", tune.always == 1, function(on: boolean)
+page:add_toggle("always", "Always have the SBR 2", "You get it back whenever it is missing, also after loading.", tune.always == 1, function(on: boolean)
     keep("always", if on then 1 else 0)
 end)
 page:add_action("ammo", "Fill ammo", "Works while you hold it.", function()
     ammo_tries, ammo_asked = 300, 0
 end)
-page:add_toggle("shot", "Vector shot sound", "Played on top of the game's own shot.", tune.shot == 1, function(on: boolean)
+page:add_toggle("shot", "SBR 2 shot sound", "Played on top of the game's own shot.", tune.shot == 1, function(on: boolean)
     keep("shot", if on then 1 else 0)
 end)
-page:add_toggle("reload", "Vector reload sounds", "Magazine and charging handle.", tune.reload == 1, function(on: boolean)
+page:add_toggle("reload", "SBR 2 reload sounds", "Magazine and charging handle.", tune.reload == 1, function(on: boolean)
     keep("reload", if on then 1 else 0)
 end)
 for _, m in { { "x", 0.005, "forward" }, { "x", -0.005, "back" }, { "z", 0.005, "up" }, { "z", -0.005, "down" }, { "y", 0.005, "left" }, { "y", -0.005, "right" } } do
@@ -905,4 +932,4 @@ vise.on_unload(function(reason: string)
     end
     vise.menu.sync('{"menus":[]}')
 end)
-say("0.2.7 loaded")
+say("0.3.0 loaded")

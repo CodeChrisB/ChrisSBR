@@ -48,6 +48,7 @@ def shop_colour(name, src):
     Image.fromarray((out * 255).round().astype('uint8')).save(B / f'{name}_d.png')
     shutil.copy(B / f'{src}_n.png', B / f'{name}_n.png'); shutil.copy(B / f'kv_{src}.obj', B / f'kv_{name}.obj')
 def main():
+    for f in (P / 'paint').glob('*.png'): shutil.copy(f, B)   # sheets touched up by hand win over the baked ones
     for n, src in SHOP.items(): shop_colour(n, src)
     shutil.rmtree(D, ignore_errors=True); (D / 'mods/textures/kriss_vector').mkdir(parents=True)
     Image.new('RGB', (4, 4), (255, 255, 255)).save(B / 'white.png')

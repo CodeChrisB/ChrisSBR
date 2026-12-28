@@ -87,7 +87,7 @@ static void move(call* c) {
 extern "C" __declspec(dllexport) int vise_plugin_init(const host_api* h, plugin_info* info) {
     if (!h || !info) return 1;
     if (h->major != 1 || h->minor < 6 || h->size < sizeof *h) return 2;
-    *info = {sizeof *info, 1, 6, {"kriss_store", 11}, {"2.4.0", 5}, {"KRISS Vector", 12}};
+    *info = {sizeof *info, 1, 6, {"kriss_store", 11}, {"2.4.0", 5}, {"Chriss SBR 2", 12}};
     g_host = h;
     const hook_desc hooks[] = {
         {sizeof(hook_desc), 0, 0x93e920, (void*)menu, (void**)&g_menu, MENU, sizeof MENU, 0},

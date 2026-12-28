@@ -5,6 +5,8 @@ ARG = sys.argv[sys.argv.index('--') + 1:]; B = ARG[0]; ATT = 'att' in ARG[1:];
 ATT_SHEET = {'supp': 'att', 'suppl': 'att5', 'grip': 'att', 'magmed': 'att', 'magsm': 'small', 'triggerc': 'small', 'gripf': 'att2', 'gript': 'att2', 'gripa': 'att2', 'laser': 'att2',
              'stockl': 'att3', 'stocku': 'att3', 'laserf': 'att3', 'aim': 'att3', 'eo': 'att4', 'eof': 'att4', 'acog': 'att4', 'rmr': 'att4', 'barska': 'att5', 'aimf': 'att5', 'rmrf': 'att5', 'fold': 'sight', 'rail': 'att6', 'pgrip': 'att6'}
 EXTRA = tuple(ATT_SHEET)
+import glob, shutil
+for f in glob.glob(os.path.join(B, '..', 'paint', '*.png')): shutil.copy(f, B)   # sheets touched up by hand
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; obs = {}
 SHEET = {'body': 'body', 'trigger': 'body', 'stock': 'stock', 'sight': 'sight', **ATT_SHEET}   # the rest: small

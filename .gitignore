@@ -1,6 +1,5 @@
 # converted from other people's work: not in this repo
 source/
-*.wav
 # generated or local
 build/
 dist/
