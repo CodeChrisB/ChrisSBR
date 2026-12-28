@@ -1,4 +1,4 @@
-CHRISS SBR 2 0.3.0 for GTA VI (single player, VISE script)
+CHRISS SBR 2 0.3.1 for GTA VI (single player, VISE script)
 ==========================================================
 
 Replaces the game's MP5 (Vom Feuer VF5) with the CC Chriss SBR 2: model, name, icon

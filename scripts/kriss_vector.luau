@@ -1,5 +1,5 @@
 --!strict
--- Chriss SBR 2 0.3.0 for GTA VI 1.0.2.1 (VISE). Credits: see README.txt.
+-- Chriss SBR 2 0.3.1 for GTA VI 1.0.2.1 (VISE). Credits: see README.txt.
 -- The game's MP5 ("Vom Feuer VF5") becomes the Vector: name, picture and look. It stays the game's own gun, so the store's
 -- MODIFY page, magazines, suppressors and saves work by themselves. Its stock model is
 -- hidden and props are pinned to it: body, stock, sight, barrel and the moving trigger, handle, bolt, mag. Moving a part = pinning it anew
@@ -932,4 +932,4 @@ vise.on_unload(function(reason: string)
     end
     vise.menu.sync('{"menus":[]}')
 end)
-say("0.3.0 loaded")
+say("0.3.1 loaded")

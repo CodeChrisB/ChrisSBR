@@ -1,6 +1,6 @@
 # Chriss SBR 2 for GTA VI
 
-**Version 0.3.0.** Turns the game's MP5 (Vom Feuer VF5) into the CC Chriss SBR 2, a compact .45 submachine gun, with a moving bolt, trigger, charging handle and magazine. It works with the gun store's MODIFY page. Single player, VISE script, game build 1.0.2.1, tested with VISE 1.1.0.
+**Version 0.3.1.** Turns the game's MP5 (Vom Feuer VF5) into the CC Chriss SBR 2, a compact .45 submachine gun, with a moving bolt, trigger, charging handle and magazine. It works with the gun store's MODIFY page. Single player, VISE script, game build 1.0.2.1, tested with VISE 1.1.0.
 
 Player instructions and known limits: [release/README.txt](release/README.txt)
 
